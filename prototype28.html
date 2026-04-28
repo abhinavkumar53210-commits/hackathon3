@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EthicAI - AI Ethics Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #1a1a3e);
+            color: #e0e0e0;
+        }
+        .header { padding: 1.5rem 2rem; text-align: center; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .score-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .ethics-score {
+            font-size: 4rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .metric-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .metric-value { font-size: 2rem; font-weight: bold; }
+        .metric-bad { color: #ef4444; }
+        .metric-warning { color: #f59e0b; }
+        .metric-good { color: #22c55e; }
+        .audit-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+        .slider-container { margin: 1rem 0; }
+        input[type="range"] { width: 100%; margin: 0.5rem 0; }
+        .btn-fix {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚖️ EthicAI</h1>
+        <p>AI Ethics & Fairness Certification Platform</p>
+    </div>
+    <div class="container">
+        <div class="score-card">
+            <div class="ethics-score" id="ethicsScore">52</div>
+            <div>Overall Ethics Score (Target: 80+)</div>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-value metric-bad" id="disparateMetric">0.52</div><div>Disparate Impact</div></div>
+            <div class="metric-card"><div class="metric-value metric-bad" id="equalMetric">+18%</div><div>Equal Opportunity Gap</div></div>
+            <div class="metric-card"><div class="metric-value metric-warning" id="proxyMetric">2</div><div>Proxy Variables Detected</div></div>
+        </div>
+
+        <div class="audit-section">
+            <h3>🔧 Fairness Adjustment</h3>
+            <div class="slider-container">
+                <label>Correction Strength: <span id="strengthValue">0%</span></label>
+                <input type="range" id="correctionSlider" min="0" max="100" value="0">
+            </div>
+            <button class="btn-fix" onclick="applyCorrection()">Apply Fairness Correction</button>
+            <div id="resultMessage" style="margin-top: 1rem;"></div>
+        </div>
+
+        <div class="audit-section" style="margin-top: 1.5rem;">
+            <h3>⚠️ Detected Issues</h3>
+            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                <li>ZIP code correlates with race (r=0.73) - Remove or reweight</li>
+                <li>Name length correlates with gender (r=0.68) - Exclude from features</li>
+                <li>Female approval rate 24% lower than male - Adjust threshold</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const slider = document.getElementById('correctionSlider');
+        const strengthSpan = document.getElementById('strengthValue');
+        
+        slider.addEventListener('input', function() {
+            strengthSpan.innerText = this.value + '%';
+        });
+        
+        function applyCorrection() {
+            const strength = slider.value / 100;
+            const newImpact = (0.52 + (strength * 0.35)).toFixed(2);
+            const newGap = Math.max(0, 18 - (strength * 20)).toFixed(0);
+            const newScore = Math.min(95, 52 + (strength * 45)).toFixed(0);
+            
+            document.getElementById('disparateMetric').innerHTML = newImpact;
+            document.getElementById('equalMetric').innerHTML = '+' + newGap + '%';
+            document.getElementById('ethicsScore').innerHTML = newScore;
+            
+            document.getElementById('disparateMetric').className = 'metric-value ' + (newImpact >= 0.8 ? 'metric-good' : (newImpact >= 0.6 ? 'metric-warning' : 'metric-bad'));
+            document.getElementById('equalMetric').className = 'metric-value ' + (newGap <= 10 ? 'metric-good' : (newGap <= 18 ? 'metric-warning' : 'metric-bad'));
+            
+            const resultDiv = document.getElementById('resultMessage');
+            if (newImpact >= 0.8) {
+                resultDiv.innerHTML = '✅ Model certified! Meets fairness standards. Ethics score: ' + newScore;
+                resultDiv.style.color = '#22c55e';
+            } else {
+                resultDiv.innerHTML = '⚠️ Further adjustment needed. Current disparate impact: ' + newImpact;
+                resultDiv.style.color = '#fbbf24';
+            }
+        }
+    </script>
+</body>
+</html>
